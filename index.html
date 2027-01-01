@@ -1668,7 +1668,8 @@ function render() {
     const colleges = groupRows(rows, (r) => r.college);
     shownColleges += colleges.size;
 
-    const expand = state.openAll || Boolean(q);
+    const expand = state.openAll;
+    const isSearching = Boolean(q);
     const collegeGroups = [...colleges].map(([college, collegeRows], i) => {
       const gradeGroups = orderGroups(groupRows(collegeRows, (r) => r.grade || "年级未标注"), gradeOrder);
       const body = gradeGroups.map(([grade, gradeRows]) => {
@@ -1678,10 +1679,10 @@ function render() {
         ).join("");
         return renderGroup("catalog-grade", grade, terms, true);
       }).join("");
-      return renderGroup("catalog-college", college, body, expand || i === 0,
+      return renderGroup("catalog-college", college, body, isSearching ? expand : (expand || i === 0),
         `${collegeRows.reduce((total, row) => total + row.pdfCount, 0)} 份`);
     }).join("");
-    parts.push(renderGroup("uni", uni, collegeGroups, expand || shownUnis <= 4,
+    parts.push(renderGroup("uni", uni, collegeGroups, isSearching ? expand : (expand || shownUnis <= 4),
       `${colleges.size} 个学院 · ${rows.reduce((total, row) => total + row.pdfCount, 0)} 份`));
 
     /* 内嵌推广位：只在「浏览态」插，且只插一条。
